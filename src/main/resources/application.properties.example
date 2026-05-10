@@ -1,0 +1,19 @@
+spring.datasource.url=jdbc:postgresql://localhost:5432/temple_trust
+spring.datasource.username=postgres
+spring.datasource.password=YOUR_DB_PASSWORD
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=false
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
+spring.thymeleaf.cache=false
+server.port=8081
+logging.level.com.temple=INFO
+
+# Email (update with your SMTP credentials)
+spring.mail.host=smtp.gmail.com
+spring.mail.port=587
+spring.mail.username=your-email@gmail.com
+spring.mail.password=your-app-password
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true
+temple.mail.from=noreply@yourorg.org
+temple.mail.override-to=your-test-email@gmail.com

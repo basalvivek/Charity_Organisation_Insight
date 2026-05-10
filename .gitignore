@@ -1,0 +1,27 @@
+# Maven
+target/
+*.class
+*.jar
+*.war
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.project
+*.classpath
+.settings/
+
+# Logs
+*.log
+logs/
+
+# Sensitive config — copy application.properties.example and fill in locally
+src/main/resources/application.properties
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings
+.claude/

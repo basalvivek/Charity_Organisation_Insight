@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Fund Entry Form')}"></head>
+<body class="bg-light">
+<nav th:replace="~{layout/base :: navbar}"></nav>
+
+<div class="container py-4" style="max-width:600px;">
+
+    <div class="d-flex justify-content-between align-items-center page-header">
+        <h5 class="fw-bold mb-0"
+            th:text="${entry.id == null} ? 'Add Fund Entry' : 'Edit Fund Entry'"></h5>
+        <a th:href="@{/funds/entries}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <form th:action="@{/funds/entries/save}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <input type="hidden" name="id" th:if="${entry.id != null}" th:value="${entry.id}"/>
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Source *</label>
+                        <select name="source" class="form-select" required>
+                            <option value="">-- Select Source --</option>
+                            <option th:each="s : ${sources}" th:value="${s}"
+                                    th:text="${s.name().replace('_',' ')}"
+                                    th:selected="${entry.source == s}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Amount (£) *</label>
+                        <input type="number" name="amount" class="form-control"
+                               th:value="${entry.amount}" required min="1" step="0.01"/>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Date *</label>
+                        <input type="date" name="entryDate" class="form-control"
+                               th:value="${entry.entryDate}" required/>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Remarks</label>
+                        <textarea name="remarks" class="form-control" rows="2"
+                                  maxlength="500" th:text="${entry.remarks}"></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i>
+                        <span th:text="${entry.id == null} ? 'Save Entry' : 'Update'"></span>
+                    </button>
+                    <a th:href="@{/funds/entries}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>

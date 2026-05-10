@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="'Receipt ' + ${donation.receiptNumber}"></title>
+    <style>
+        @media print { .no-print { display: none !important; } }
+        body { font-family: Arial, sans-serif; background: #fff; margin: 0; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        .header { text-align: center; border-bottom: 2px solid #1a6fbd; padding-bottom: 16px; margin-bottom: 24px; }
+        .header h2 { color: #1a6fbd; margin: 0; }
+        .header p { margin: 4px 0 0; color: #666; font-size: 13px; }
+        .receipt-no { text-align: center; background: #f0f7ff; border: 1px solid #c3daf5; border-radius: 6px; padding: 12px; margin-bottom: 24px; }
+        .receipt-no span { font-size: 22px; font-weight: bold; color: #1a6fbd; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        table td { padding: 10px 12px; border-bottom: 1px solid #eee; font-size: 14px; }
+        table td:first-child { color: #666; width: 40%; }
+        table td:last-child { font-weight: 600; }
+        .amount { font-size: 20px; color: #198754; }
+        .footer { text-align: center; font-size: 12px; color: #888; margin-top: 30px; border-top: 1px solid #eee; padding-top: 12px; }
+        .btn-row { text-align: center; margin-bottom: 20px; }
+        .btn { padding: 8px 20px; border-radius: 4px; border: none; cursor: pointer; font-size: 14px; margin: 0 4px; }
+        .btn-primary { background: #1a6fbd; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="btn-row no-print">
+        <button class="btn btn-primary" onclick="window.print()">&#128424; Print Receipt</button>
+        <button class="btn btn-secondary" onclick="window.history.back()">&#8592; Back</button>
+    </div>
+
+    <div class="header">
+        <img th:if="${org != null and org.hasLogo()}" th:src="@{/org/logo}"
+             style="height:60px;margin-bottom:8px;" alt="Logo"/><br th:if="${org != null and org.hasLogo()}"/>
+        <h2 th:text="${org != null ? org.orgName : 'Temple Trust'}">Temple Trust</h2>
+        <p th:if="${org != null and org.charityNumber != null}"
+           style="margin:2px 0;font-size:13px;"
+           th:text="'Registered Charity No: ' + ${org.charityNumber}"></p>
+        <p th:if="${org != null and org.address != null}"
+           style="margin:2px 0;font-size:12px;color:#666;" th:text="${org.address}"></p>
+        <p>Official Donation Receipt</p>
+    </div>
+
+    <div class="receipt-no">
+        <div style="font-size:12px; color:#666;">RECEIPT NUMBER</div>
+        <span th:text="${donation.receiptNumber}"></span>
+    </div>
+
+    <table>
+        <tr>
+            <td>Member ID</td>
+            <td th:text="${donation.member.memberId}"></td>
+        </tr>
+        <tr>
+            <td>Donor Name</td>
+            <td th:text="${donation.member.fullName}"></td>
+        </tr>
+        <tr>
+            <td>Email</td>
+            <td th:text="${donation.member.email ?: '—'}"></td>
+        </tr>
+        <tr>
+            <td>Donation Date</td>
+            <td th:text="${#temporals.format(donation.donationDate,'dd MMMM yyyy')}"></td>
+        </tr>
+        <tr>
+            <td>Payment Mode</td>
+            <td th:text="${donation.paymentMode.name().replace('_',' ')}"></td>
+        </tr>
+        <tr th:if="${donation.remarks != null and !donation.remarks.isEmpty()}">
+            <td>Remarks</td>
+            <td th:text="${donation.remarks}"></td>
+        </tr>
+        <tr>
+            <td>Amount</td>
+            <td class="amount" th:text="'£' + ${#numbers.formatDecimal(donation.amount,1,'COMMA',2,'POINT')}"></td>
+        </tr>
+    </table>
+
+    <div class="footer">
+        Thank you for your generous donation.<br/>
+        <span th:if="${org != null and org.donorDeclaration != null}"
+              th:text="${org.donorDeclaration}"></span>
+        <span th:text="${org != null ? org.orgName : 'Temple Trust'}">Temple Trust</span>
+        &mdash; <span th:text="${donation.receiptNumber}"></span>
+        <span th:if="${org != null and org.vatNumber != null}"
+              th:text="' | VAT: ' + ${org.vatNumber}"></span>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('EC Member Form')}"></head>
+<body class="bg-light">
+<nav th:replace="~{layout/base :: navbar}"></nav>
+
+<div class="container py-4" style="max-width:650px;">
+
+    <div class="d-flex justify-content-between align-items-center page-header">
+        <h5 class="fw-bold mb-0"
+            th:text="${ec.id == null} ? 'Add EC Member' : 'Edit EC Member'"></h5>
+        <a th:href="@{/ec}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <form th:action="@{/ec/save}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <input type="hidden" name="id" th:if="${ec.id != null}" th:value="${ec.id}"/>
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Member *</label>
+                        <select name="memberId" class="form-select" required>
+                            <option value="">-- Select Member --</option>
+                            <option th:each="m : ${members}"
+                                    th:value="${m.id}"
+                                    th:text="${m.fullName + ' (' + m.memberId + ')'}"
+                                    th:selected="${ec.member != null and ec.member.id == m.id}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Position *</label>
+                        <input type="text" name="position" class="form-control"
+                               th:value="${ec.position}" required maxlength="50"
+                               placeholder="e.g. President, Secretary"/>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Election Year *</label>
+                        <input type="number" name="electionYear" class="form-control"
+                               th:value="${ec.electionYear}" required
+                               min="2000" max="2100" placeholder="e.g. 2024"/>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Start Date *</label>
+                        <input type="date" name="startDate" class="form-control"
+                               th:value="${ec.startDate}" required/>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">End Date</label>
+                        <input type="date" name="endDate" class="form-control"
+                               th:value="${ec.endDate}"/>
+                    </div>
+                    <div class="col-12" th:if="${ec.id != null}">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-select">
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                                    th:selected="${ec.status == s}"></option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Notes</label>
+                        <textarea name="notes" class="form-control" rows="3"
+                                  maxlength="500" th:text="${ec.notes}"
+                                  placeholder="Additional remarks..."></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i>
+                        <span th:text="${ec.id == null} ? 'Save' : 'Update'"></span>
+                    </button>
+                    <a th:href="@{/ec}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>

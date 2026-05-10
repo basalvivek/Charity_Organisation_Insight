@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Purchase Form')}"></head>
+<body class="bg-light">
+<nav th:replace="~{layout/base :: navbar}"></nav>
+
+<div class="container py-4" style="max-width:700px;">
+
+    <div class="d-flex justify-content-between align-items-center page-header">
+        <h5 class="fw-bold mb-0"
+            th:text="${purchase.id == null} ? 'Record Purchase' : 'Edit Purchase'"></h5>
+        <a th:href="@{/purchases}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <form th:action="@{/purchases/save}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <input type="hidden" name="id" th:if="${purchase.id != null}" th:value="${purchase.id}"/>
+
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label">Item Name *</label>
+                        <input type="text" name="itemName" class="form-control"
+                               th:value="${purchase.itemName}" required maxlength="150"/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Unit *</label>
+                        <input type="text" name="unit" class="form-control"
+                               th:value="${purchase.unit}" required maxlength="30"
+                               placeholder="pieces, kg..."/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Quantity *</label>
+                        <input type="number" name="quantity" class="form-control"
+                               th:value="${purchase.quantity}" required min="1"/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Amount (£) *</label>
+                        <input type="number" name="amount" class="form-control"
+                               th:value="${purchase.amount}" required min="0.01" step="0.01"/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Purchase Date *</label>
+                        <input type="date" name="purchaseDate" class="form-control"
+                               th:value="${purchase.purchaseDate}" required/>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Vendor *</label>
+                        <input type="text" name="vendor" class="form-control"
+                               th:value="${purchase.vendor}" required maxlength="150"/>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Category *</label>
+                        <select name="category" class="form-select" required>
+                            <option value="">-- Select --</option>
+                            <option th:each="c : ${categories}" th:value="${c}"
+                                    th:text="${c.name().replace('_',' ')}"
+                                    th:selected="${purchase.category == c}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Invoice Number</label>
+                        <input type="text" name="invoiceNumber" class="form-control"
+                               th:value="${purchase.invoiceNumber}" maxlength="50"/>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Link to Inventory Item
+                            <small class="text-muted">(optional — auto-updates stock)</small>
+                        </label>
+                        <select name="inventoryId" class="form-select">
+                            <option value="0">-- None --</option>
+                            <option th:each="i : ${inventoryItems}" th:value="${i.id}"
+                                    th:text="${i.itemName + ' (' + i.unit + ')'}"
+                                    th:selected="${purchase.linkedInventory != null and purchase.linkedInventory.id == i.id}"></option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Remarks</label>
+                        <textarea name="remarks" class="form-control" rows="2"
+                                  maxlength="500" th:text="${purchase.remarks}"></textarea>
+                    </div>
+                </div>
+
+                <div th:if="${purchase.id == null}" class="alert alert-info py-2 small mt-3">
+                    <i class="bi bi-info-circle"></i>
+                    If you link an inventory item, the purchased quantity will be automatically added to its stock.
+                </div>
+
+                <div class="mt-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i>
+                        <span th:text="${purchase.id == null} ? 'Save Purchase' : 'Update'"></span>
+                    </button>
+                    <a th:href="@{/purchases}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>

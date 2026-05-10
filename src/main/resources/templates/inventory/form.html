@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Inventory Form')}"></head>
+<body class="bg-light">
+<nav th:replace="~{layout/base :: navbar}"></nav>
+
+<div class="container py-4" style="max-width:680px;">
+
+    <div class="d-flex justify-content-between align-items-center page-header">
+        <h5 class="fw-bold mb-0"
+            th:text="${item.id == null} ? 'Add Inventory Item' : 'Edit Inventory Item'"></h5>
+        <a th:href="@{/inventory}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <form th:action="@{/inventory/save}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <input type="hidden" name="id" th:if="${item.id != null}" th:value="${item.id}"/>
+
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label">Item Name *</label>
+                        <input type="text" name="itemName" class="form-control"
+                               th:value="${item.itemName}" required maxlength="150"/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Unit *</label>
+                        <input type="text" name="unit" class="form-control"
+                               th:value="${item.unit}" required maxlength="30"
+                               placeholder="pieces, kg, litre..."/>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Category *</label>
+                        <select name="category" class="form-select" required>
+                            <option value="">-- Select --</option>
+                            <option th:each="c : ${categories}" th:value="${c}"
+                                    th:text="${c.name().replace('_',' ')}"
+                                    th:selected="${item.category == c}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-6" th:if="${item.id != null}">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-select">
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                                    th:selected="${item.status == s}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Total Quantity</label>
+                        <input type="number" name="totalQuantity" class="form-control"
+                               th:value="${item.totalQuantity}" min="0"/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Available Quantity</label>
+                        <input type="number" name="availableQuantity" class="form-control"
+                               th:value="${item.availableQuantity}" min="0"/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Damaged Quantity</label>
+                        <input type="number" name="damagedQuantity" class="form-control"
+                               th:value="${item.damagedQuantity}" min="0"/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Low Stock Alert ≤</label>
+                        <input type="number" name="lowStockThreshold" class="form-control"
+                               th:value="${item.lowStockThreshold}" min="0"/>
+                        <small class="text-muted">Alert when available ≤ this</small>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Notes</label>
+                        <textarea name="notes" class="form-control" rows="2"
+                                  maxlength="500" th:text="${item.notes}"></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i>
+                        <span th:text="${item.id == null} ? 'Add Item' : 'Update Item'"></span>
+                    </button>
+                    <a th:href="@{/inventory}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+body { font-size: 0.9rem; }
+
+.navbar-brand { font-size: 1rem; }
+
+.card { border-radius: 8px; transition: box-shadow 0.2s; }
+.card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important; }
+
+.table th { font-size: 0.8rem; text-transform: uppercase; background-color: #f8f9fa; }
+.table td { vertical-align: middle; }
+
+.btn { font-size: 0.85rem; }
+
+.badge { font-size: 0.75rem; }
+
+.form-label { font-size: 0.85rem; font-weight: 600; }
+
+.page-header { border-bottom: 1px solid #dee2e6; padding-bottom: 0.75rem; margin-bottom: 1.25rem; }

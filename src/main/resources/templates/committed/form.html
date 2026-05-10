@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Commitment Form')}"></head>
+<body class="bg-light">
+<nav th:replace="~{layout/base :: navbar}"></nav>
+
+<div class="container py-4" style="max-width:620px;">
+
+    <div class="d-flex justify-content-between align-items-center page-header">
+        <h5 class="fw-bold mb-0"
+            th:text="${fund.id == null} ? 'New Commitment' : 'Edit Commitment'"></h5>
+        <a th:href="@{/committed}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <form th:action="@{/committed/save}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <input type="hidden" name="id" th:if="${fund.id != null}" th:value="${fund.id}"/>
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Trustee *</label>
+                        <select name="memberId" class="form-select" required>
+                            <option value="">-- Select Trustee --</option>
+                            <option th:each="t : ${trustees}" th:value="${t.id}"
+                                    th:text="${t.fullName + ' (' + t.memberId + ')'}"
+                                    th:selected="${fund.member != null and fund.member.id == t.id}"></option>
+                        </select>
+                        <small class="text-muted">Only active Trustees are listed.</small>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Committed Amount (£) *</label>
+                        <input type="number" name="committedAmount" class="form-control"
+                               th:value="${fund.committedAmount}" required min="1" step="0.01"/>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Commit Date *</label>
+                        <input type="date" name="commitDate" class="form-control"
+                               th:value="${fund.commitDate}" required/>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Due Date</label>
+                        <input type="date" name="dueDate" class="form-control"
+                               th:value="${fund.dueDate}"/>
+                    </div>
+                    <div class="col-md-6" th:if="${fund.id != null}">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-select">
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                                    th:selected="${fund.status == s}"></option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Notes</label>
+                        <textarea name="notes" class="form-control" rows="2"
+                                  maxlength="500" th:text="${fund.notes}"></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i>
+                        <span th:text="${fund.id == null} ? 'Save Commitment' : 'Update'"></span>
+                    </button>
+                    <a th:href="@{/committed}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>

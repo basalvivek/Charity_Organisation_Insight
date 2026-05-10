@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/base :: head('Dashboard')}"></head>
+<body class="bg-light">
+
+<nav th:replace="~{layout/base :: navbar}"></nav>
+
+<div class="container-fluid py-4">
+    <div class="row mb-3">
+        <div class="col-auto" th:if="${org != null and org.hasLogo()}">
+            <img th:src="@{/org/logo}" alt="Logo" style="height:60px;width:auto;"/>
+        </div>
+        <div class="col">
+            <h5 class="fw-bold mb-0" th:text="${org != null ? org.orgName : 'Temple Trust'}">Temple Trust</h5>
+            <small class="text-muted" th:text="${org != null and org.charityNumber != null} ? 'Charity No: ' + ${org.charityNumber} : ''"></small>
+            <p class="text-muted small mb-0">Welcome, <strong th:text="${username}"></strong></p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-6 col-md-3" sec:authorize="hasAnyRole('ADMIN','TRUSTEE','EC_MEMBER')">
+            <a th:href="@{/members}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm text-center py-3">
+                    <i class="bi bi-people fs-2 text-primary"></i>
+                    <div class="mt-1 fw-semibold">Members</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3" sec:authorize="hasAnyRole('ADMIN','EC_MEMBER')">
+            <a th:href="@{/tasks}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm text-center py-3">
+                    <i class="bi bi-check2-square fs-2 text-success"></i>
+                    <div class="mt-1 fw-semibold">Tasks</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3" sec:authorize="hasAnyRole('ADMIN','TRUSTEE')">
+            <a th:href="@{/funds}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm text-center py-3">
+                    <i class="bi bi-cash-stack fs-2 text-warning"></i>
+                    <div class="mt-1 fw-semibold">Funds</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3" sec:authorize="hasAnyRole('ADMIN','TRUSTEE')">
+            <a th:href="@{/expenses}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm text-center py-3">
+                    <i class="bi bi-receipt fs-2 text-danger"></i>
+                    <div class="mt-1 fw-semibold">Expenses</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3" sec:authorize="hasAnyRole('ADMIN','TRUSTEE')">
+            <a th:href="@{/purchases}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm text-center py-3">
+                    <i class="bi bi-bag-check fs-2 text-info"></i>
+                    <div class="mt-1 fw-semibold">Purchases</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3" sec:authorize="hasAnyRole('ADMIN','TRUSTEE')">
+            <a th:href="@{/inventory}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm text-center py-3">
+                    <i class="bi bi-box-seam fs-2 text-secondary"></i>
+                    <div class="mt-1 fw-semibold">Inventory</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3" sec:authorize="hasAnyRole('ADMIN','EC_MEMBER')">
+            <a th:href="@{/borrow}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm text-center py-3">
+                    <i class="bi bi-arrow-left-right fs-2 text-dark"></i>
+                    <div class="mt-1 fw-semibold">Borrow</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3" sec:authorize="hasAnyRole('ADMIN','TRUSTEE')">
+            <a th:href="@{/committed}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm text-center py-3">
+                    <i class="bi bi-piggy-bank fs-2 text-primary"></i>
+                    <div class="mt-1 fw-semibold">Committed Funds</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3" sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/admin/users}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm text-center py-3">
+                    <i class="bi bi-gear fs-2 text-secondary"></i>
+                    <div class="mt-1 fw-semibold">Users</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3" sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/admin/organisation}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm text-center py-3">
+                    <i class="bi bi-building-gear fs-2 text-primary"></i>
+                    <div class="mt-1 fw-semibold">Organisation</div>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Funds')}"></head>
+<body class="bg-light">
+<nav th:replace="~{layout/base :: navbar}"></nav>
+
+<div class="container-fluid py-4">
+    <div class="page-header"><h5 class="fw-bold mb-0">Fund Overview</h5></div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm text-center py-3">
+                <div class="text-muted small">Total Donations</div>
+                <div class="fs-4 fw-bold text-success"
+                     th:text="'£' + ${#numbers.formatDecimal(totalDonations,1,'COMMA',2,'POINT')}"></div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm text-center py-3">
+                <div class="text-muted small">General Fund</div>
+                <div class="fs-4 fw-bold text-primary"
+                     th:text="'£' + ${#numbers.formatDecimal(totalEntries,1,'COMMA',2,'POINT')}"></div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm text-center py-3">
+                <div class="text-muted small">Grand Total</div>
+                <div class="fs-4 fw-bold text-warning"
+                     th:text="'£' + ${#numbers.formatDecimal(grandTotal,1,'COMMA',2,'POINT')}"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <a th:href="@{/funds/donations}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm text-center py-4">
+                    <i class="bi bi-cash-coin fs-2 text-success"></i>
+                    <div class="fw-semibold mt-2">Member Donations</div>
+                    <div class="text-muted small">Track donations from registered members</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-6">
+            <a th:href="@{/funds/entries}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm text-center py-4">
+                    <i class="bi bi-wallet2 fs-2 text-primary"></i>
+                    <div class="fw-semibold mt-2">General Fund Entries</div>
+                    <div class="text-muted small">Petty cash, event collections, miscellaneous</div>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>

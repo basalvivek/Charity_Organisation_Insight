@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 8px; overflow: hidden; }
+        .header { background: #1a6fbd; color: white; padding: 24px 30px; }
+        .header h2 { margin: 0; font-size: 22px; }
+        .header p { margin: 4px 0 0; font-size: 13px; opacity: 0.85; }
+        .body { padding: 30px; }
+        .receipt-box { background: #f0f7ff; border: 1px solid #c3daf5; border-radius: 6px; padding: 16px 20px; margin-bottom: 24px; }
+        .receipt-box h3 { margin: 0 0 4px; font-size: 15px; color: #1a6fbd; }
+        .receipt-box span { font-size: 20px; font-weight: bold; color: #1a6fbd; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        table th { text-align: left; padding: 8px 12px; background: #f8f9fa; font-size: 12px; text-transform: uppercase; color: #666; border-bottom: 2px solid #dee2e6; }
+        table td { padding: 10px 12px; border-bottom: 1px solid #dee2e6; font-size: 14px; }
+        .amount-row td { font-size: 16px; font-weight: bold; color: #198754; background: #f0fff4; }
+        .footer { background: #f8f9fa; padding: 16px 30px; text-align: center; font-size: 12px; color: #888; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h2 th:text="${org != null ? org.orgName : 'Temple Trust'}">Temple Trust</h2>
+        <p th:if="${org != null and org.charityNumber != null}"
+           th:text="'Registered Charity No: ' + ${org.charityNumber}"></p>
+        <p>Official Donation Receipt</p>
+    </div>
+    <div class="body">
+        <p>Dear <strong th:text="${donation.member.fullName}"></strong>,</p>
+        <p>Thank you for your generous donation. Please find your official receipt below.</p>
+
+        <div class="receipt-box">
+            <h3>Receipt Number</h3>
+            <span th:text="${donation.receiptNumber}"></span>
+        </div>
+
+        <table>
+            <tr>
+                <th>Field</th>
+                <th>Details</th>
+            </tr>
+            <tr>
+                <td>Member ID</td>
+                <td th:text="${donation.member.memberId}"></td>
+            </tr>
+            <tr>
+                <td>Member Name</td>
+                <td th:text="${donation.member.fullName}"></td>
+            </tr>
+            <tr>
+                <td>Donation Date</td>
+                <td th:text="${#temporals.format(donation.donationDate, 'dd MMMM yyyy')}"></td>
+            </tr>
+            <tr>
+                <td>Payment Mode</td>
+                <td th:text="${donation.paymentMode.name().replace('_',' ')}"></td>
+            </tr>
+            <tr th:if="${donation.remarks != null and !donation.remarks.isEmpty()}">
+                <td>Remarks</td>
+                <td th:text="${donation.remarks}"></td>
+            </tr>
+            <tr class="amount-row">
+                <td>Amount Donated</td>
+                <td th:text="'£' + ${#numbers.formatDecimal(donation.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+            </tr>
+        </table>
+
+        <p style="font-size:13px; color:#555;" th:if="${org != null and org.donorDeclaration != null}"
+           th:text="${org.donorDeclaration}"></p>
+        <p style="font-size:13px; color:#555;" th:if="${org == null or org.donorDeclaration == null}">
+            This is an auto-generated receipt. Please retain this email for your records.<br/>
+            For any queries, contact the trust office.
+        </p>
+        <p th:if="${org != null and org.address != null}" style="font-size:12px;color:#888;"
+           th:text="${org.address}"></p>
+    </div>
+    <div class="footer">
+        <span th:text="${org != null ? org.orgName : 'Temple Trust'}">Temple Trust</span>
+        &mdash; Donation Receipt &mdash;
+        <span th:text="${donation.receiptNumber}"></span>
+    </div>
+</div>
+</body>
+</html>

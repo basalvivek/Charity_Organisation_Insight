@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/base :: head('Task Detail')}"></head>
+<body class="bg-light">
+<nav th:replace="~{layout/base :: navbar}"></nav>
+
+<div class="container-fluid py-4">
+
+    <div th:if="${success}" class="alert alert-success py-2 small" th:text="${success}"></div>
+
+    <!-- Task Header -->
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h5 class="fw-bold mb-1" th:text="${task.title}"></h5>
+                    <p class="text-muted small mb-2" th:text="${task.description}"></p>
+                    <span th:class="${task.priority.name() == 'HIGH'} ? 'badge bg-danger me-1' :
+                                   (${task.priority.name() == 'MEDIUM'} ? 'badge bg-warning text-dark me-1' : 'badge bg-secondary me-1')"
+                          th:text="${task.priority}"></span>
+                    <span th:class="${task.status.name() == 'COMPLETED'} ? 'badge bg-success' :
+                                   (${task.status.name() == 'IN_PROGRESS'} ? 'badge bg-primary' :
+                                   (${task.status.name() == 'CANCELLED'} ? 'badge bg-dark' : 'badge bg-secondary'))"
+                          th:text="${task.status.name().replace('_',' ')}"></span>
+                    <span class="text-muted small ms-2">
+                        Target: <strong th:text="${#temporals.format(task.targetDate,'dd MMM yyyy')}"></strong>
+                    </span>
+                </div>
+                <div class="d-flex gap-2" sec:authorize="hasAnyRole('ADMIN','EC_MEMBER')">
+                    <a th:href="@{/tasks/{id}/edit(id=${task.id})}" class="btn btn-sm btn-outline-primary">Edit</a>
+                    <a th:href="@{/tasks}" class="btn btn-sm btn-outline-secondary">Back</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+
+        <!-- Assignments -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white fw-semibold">
+                    <i class="bi bi-person-check"></i> Assignments
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm mb-3" th:if="${!assignments.isEmpty()}">
+                        <thead><tr><th>Member</th><th>Due Date</th><th>Remarks</th><th sec:authorize="hasAnyRole('ADMIN','EC_MEMBER')"></th></tr></thead>
+                        <tbody>
+                            <tr th:each="a : ${assignments}">
+                                <td>
+                                    <span th:text="${a.member.fullName}"></span>
+                                    <small class="text-muted d-block" th:text="${a.member.memberType}"></small>
+                                </td>
+                                <td th:text="${a.dueDate != null} ? ${#temporals.format(a.dueDate,'dd MMM yy')} : '—'"></td>
+                                <td th:text="${a.remarks}"></td>
+                                <td sec:authorize="hasAnyRole('ADMIN','EC_MEMBER')">
+                                    <form th:action="@{/tasks/{tid}/assignments/{aid}/delete(tid=${task.id},aid=${a.id})}"
+                                          method="post" onsubmit="return confirm('Remove assignment?')">
+                                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                        <button class="btn btn-sm btn-outline-danger py-0">×</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p th:if="${assignments.isEmpty()}" class="text-muted small">No assignments yet.</p>
+
+                    <!-- Add Assignment -->
+                    <div sec:authorize="hasAnyRole('ADMIN','EC_MEMBER')">
+                        <hr class="my-2"/>
+                        <p class="small fw-semibold mb-2">Assign Member</p>
+                        <form th:action="@{/tasks/{id}/assign(id=${task.id})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <div class="mb-2">
+                                <select name="memberId" class="form-select form-select-sm" required>
+                                    <option value="">-- Select EC/Volunteer --</option>
+                                    <option th:each="m : ${assignableMembers}" th:value="${m.id}"
+                                            th:text="${m.fullName + ' (' + m.memberType + ')'}"></option>
+                                </select>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col">
+                                    <input type="date" name="dueDate" class="form-control form-control-sm" placeholder="Due date"/>
+                                </div>
+                                <div class="col">
+                                    <input type="text" name="remarks" class="form-control form-control-sm" placeholder="Remarks" maxlength="500"/>
+                                </div>
+                            </div>
+                            <button class="btn btn-sm btn-primary">Assign</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white fw-semibold">
+                    <i class="bi bi-bar-chart-steps"></i> Progress Updates
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-3" th:if="${!progressList.isEmpty()}">
+                        <li th:each="p : ${progressList}" class="mb-2 pb-2 border-bottom">
+                            <div class="d-flex justify-content-between">
+                                <span class="fw-semibold small" th:text="${p.progressPercent} + '%'"></span>
+                                <small class="text-muted"
+                                       th:text="${#temporals.format(p.updatedAt,'dd MMM yy HH:mm')} + ' by ' + ${p.updatedBy}"></small>
+                            </div>
+                            <div class="progress my-1" style="height:6px;">
+                                <div class="progress-bar" th:style="'width:' + ${p.progressPercent} + '%'"></div>
+                            </div>
+                            <small class="text-muted" th:text="${p.note}"></small>
+                        </li>
+                    </ul>
+                    <p th:if="${progressList.isEmpty()}" class="text-muted small">No progress updates yet.</p>
+
+                    <!-- Add Progress -->
+                    <hr class="my-2"/>
+                    <p class="small fw-semibold mb-2">Add Progress Update</p>
+                    <form th:action="@{/tasks/{id}/progress(id=${task.id})}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <div class="mb-2">
+                            <label class="form-label small">Progress % *</label>
+                            <input type="number" name="progressPercent" class="form-control form-control-sm"
+                                   min="0" max="100" required placeholder="0–100"/>
+                        </div>
+                        <div class="mb-2">
+                            <input type="text" name="note" class="form-control form-control-sm"
+                                   maxlength="500" placeholder="Status note..."/>
+                        </div>
+                        <button class="btn btn-sm btn-primary">Update Progress</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>

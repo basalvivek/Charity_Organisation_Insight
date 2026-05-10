@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Task Form')}"></head>
+<body class="bg-light">
+<nav th:replace="~{layout/base :: navbar}"></nav>
+
+<div class="container py-4" style="max-width:650px;">
+
+    <div class="d-flex justify-content-between align-items-center page-header">
+        <h5 class="fw-bold mb-0" th:text="${task.id == null} ? 'New Task' : 'Edit Task'"></h5>
+        <a th:href="@{/tasks}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <form th:action="@{/tasks/save}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <input type="hidden" name="id" th:if="${task.id != null}" th:value="${task.id}"/>
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Title *</label>
+                        <input type="text" name="title" class="form-control"
+                               th:value="${task.title}" required maxlength="150"/>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="3"
+                                  maxlength="1000" th:text="${task.description}"></textarea>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Priority *</label>
+                        <select name="priority" class="form-select" required>
+                            <option th:each="p : ${priorities}" th:value="${p}" th:text="${p}"
+                                    th:selected="${task.priority == p}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-select">
+                            <option th:each="s : ${statuses}" th:value="${s}"
+                                    th:text="${s.name().replace('_',' ')}"
+                                    th:selected="${task.status == s}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Target Date *</label>
+                        <input type="date" name="targetDate" class="form-control"
+                               th:value="${task.targetDate}" required/>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i>
+                        <span th:text="${task.id == null} ? 'Create Task' : 'Update Task'"></span>
+                    </button>
+                    <a th:href="${task.id != null} ? '/tasks/' + ${task.id} : '/tasks'"
+                       class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>
